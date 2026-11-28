@@ -25,7 +25,6 @@
     button.setAttribute('aria-controls', links.id);
     button.setAttribute('aria-expanded', 'false');
     nav.insertBefore(button, links);
-    nav.setAttribute('aria-label', 'Main navigation');
     function closeMenu() {
       links.classList.remove('is-open');
       button.setAttribute('aria-expanded', 'false');
@@ -66,68 +65,120 @@
   }
 
 
-  // Keep the background layers rendered for a crossfade.
-  document.querySelectorAll('[data-scene]').forEach(function (scene) {
-    scene.hidden = false;
-  });
-  root.classList.add('scenes-ready');
+  function initSceneRotation(controls) {
+    var scenes = Array.from(document.querySelectorAll('[data-scene]'));
+    var markers = Array.from(controls.querySelectorAll('[data-slide]'));
+    var rotationControl = controls.querySelector('.scene-autoplay');
+    var credit = document.querySelector('.scene-credit');
+    var category = document.querySelector('#scene-category');
+    var title = document.querySelector('#scene-title');
+    var pauseLabel = rotationControl.getAttribute('aria-label');
+    var currentScene = 0;
+    var sceneTimer;
+    var pendingScene;
+    var scenePaused = motionPreference.matches;
 
-  // Rotate every 10 seconds; manual selection restarts the full interval.
-  var scenes = [
-    { category: 'RIGGING & ADONIS CFX / FROM THE REEL', title: 'Here Be Dragons ↗', url: 'https://www.youtube.com/watch?v=x8iOWTcs6yY&t=5s' },
-    { category: 'CHARACTER RIGGING / FROM THE REEL', title: 'Out Cold ↗', url: 'https://www.youtube.com/watch?v=x8iOWTcs6yY&t=21s' },
-    { category: 'FACIAL RIGGING / FROM THE REEL', title: 'Sprouts ↗', url: 'https://www.youtube.com/watch?v=x8iOWTcs6yY&t=80s' }
-  ];
-  var currentScene = 0;
-  var sceneTimer = 0;
-  var scenePaused = motionPreference.matches;
-  var rotationControl = document.querySelector('.scene-autoplay');
-  function showScene(selected) {
-    currentScene = selected;
-    document.querySelectorAll('[data-scene]').forEach(function (scene) {
-      scene.classList.toggle('is-active', Number(scene.dataset.scene) === selected);
-    });
-    document.querySelectorAll('[data-slide]').forEach(function (control) {
-      control.setAttribute('aria-pressed', String(Number(control.dataset.slide) === selected));
-    });
-    document.querySelector('.scene-credit').href = scenes[selected].url;
-  }
-  function scheduleScene() {
-    clearTimeout(sceneTimer);
-    if (!rotationControl || scenePaused || document.hidden) return;
-    sceneTimer = setTimeout(function () {
-      showScene((currentScene + 1) % scenes.length);
+    // Inactive images stay inert until selected. Wait for decoding before the crossfade.
+    async function showScene(selected, automatic) {
+      var scene = scenes[selected];
+      var request = { automatic: automatic };
+      pendingScene = request;
+      clearTimeout(sceneTimer);
+
+      var template = scene.querySelector('template');
+      if (template) {
+        template.replaceWith(template.content.cloneNode(true));
+        scene.hidden = false;
+      }
+      var image = scene.querySelector('img');
+      var ready = true;
+      try {
+        await image.decode();
+      } catch {
+        ready = false;
+      }
+      if (pendingScene !== request) return;
+      pendingScene = null;
+
+      if (ready) {
+        scenes[currentScene].classList.remove('is-active');
+        markers[currentScene].setAttribute('aria-pressed', 'false');
+        scene.classList.add('is-active');
+        markers[selected].setAttribute('aria-pressed', 'true');
+        currentScene = selected;
+
+        var url = new URL(credit.href);
+        url.searchParams.set('t', scene.dataset.time);
+        credit.href = url.href;
+        category.textContent = scene.dataset.category;
+        title.textContent = scene.dataset.title;
+      }
       scheduleScene();
-    }, 10000);
-  }
-  function updateRotationControl() {
-    if (!rotationControl) return;
-    var label = scenePaused ? 'Resume background rotation' : 'Pause background rotation';
-    rotationControl.textContent = scenePaused ? '▷' : 'Ⅱ';
-    rotationControl.setAttribute('aria-label', label);
-    rotationControl.setAttribute('title', label);
-    rotationControl.setAttribute('aria-pressed', String(scenePaused));
-    scheduleScene();
-  }
-  if (rotationControl) {
-    rotationControl.hidden = false;
+    }
+
+    function scheduleScene() {
+      clearTimeout(sceneTimer);
+      if (scenePaused || document.hidden) {
+        if (pendingScene && pendingScene.automatic) pendingScene = null;
+        return;
+      }
+      if (pendingScene) return;
+      sceneTimer = setTimeout(function () {
+        showScene((currentScene + 1) % scenes.length, true);
+      }, 10000);
+    }
+
+    function updateRotationControl() {
+      var label = scenePaused ? rotationControl.dataset.resumeLabel : pauseLabel;
+      rotationControl.textContent = scenePaused ? '▷' : 'Ⅱ';
+      rotationControl.setAttribute('aria-label', label);
+      rotationControl.title = label;
+      scheduleScene();
+    }
+
+    function pauseOnKeyboardFocus(event) {
+      if (!scenePaused && event.target.matches(':focus-visible')) {
+        scenePaused = true;
+        updateRotationControl();
+      }
+    }
+
+    controls.addEventListener('focusin', pauseOnKeyboardFocus);
+    credit.addEventListener('focusin', pauseOnKeyboardFocus);
     rotationControl.addEventListener('click', function () {
       scenePaused = !scenePaused;
       updateRotationControl();
     });
     document.addEventListener('visibilitychange', scheduleScene);
     motionPreference.addEventListener('change', function () {
-      scenePaused = motionPreference.matches;
-      updateRotationControl();
+      if (motionPreference.matches) {
+        scenePaused = true;
+        updateRotationControl();
+      }
     });
+    markers.forEach(function (button) {
+      button.addEventListener('click', function () {
+        showScene(Number(button.dataset.slide), false);
+      });
+    });
+    root.classList.add('scenes-ready');
+    controls.hidden = false;
     updateRotationControl();
   }
-  document.querySelectorAll('[data-slide]').forEach(function (button) {
-    button.addEventListener('click', function () {
-      showScene(Number(button.dataset.slide));
-      scheduleScene();
+
+  var sceneControls = document.querySelector('.scene-controls');
+  if (sceneControls) initSceneRotation(sceneControls);
+
+  var reelPlay = document.querySelector('.reel-play');
+  if (reelPlay) {
+    var reel = reelPlay.closest('.reel');
+    reelPlay.hidden = false;
+    reelPlay.addEventListener('click', function () {
+      var player = reel.querySelector('template').content.firstElementChild.cloneNode(true);
+      reel.replaceChildren(player);
+      player.focus();
     });
-  });
+  }
 
   // One frame per scroll update; no continuously running animation loop.
   var hero = document.querySelector('.cinema-hero, .case-hero');

@@ -34,14 +34,14 @@ Desde la carpeta del proyecto ejecuta `python -m http.server 4174` y abre http:/
 
 La portada utiliza tres fotogramas del reel original de 1920 × 1080: Sprouts, Here Be Dragons y Out Cold. Se guardan en `assets/reel/` como WebP, con 1920 píxeles de ancho y recortados para quitar las bandas del montaje. Cada fondo enlaza al momento correspondiente del reel de YouTube. Los tiempos y recortes se documentan en `assets/reel/README.md`.
 
-Puedes cambiar los archivos de imagen o los atributos `src` dentro de `.hero-scenes` en `index.html`. Actualiza también las entradas de `scenes` en `js/main.js` si cambia el título o el enlace del proyecto.
+Puedes cambiar las imágenes, los títulos y las marcas de tiempo dentro de `.hero-scenes` en las tres portadas. El primer fondo incluye un recorte móvil en `<picture>`. Los demás se cargan cuando se seleccionan por primera vez.
 
 Para una siguiente iteración, una captura limpia del viewport sin paneles, con el rig bien iluminado y encuadre panorámico, daría más fuerza al fondo. Una exportación de 1920 × 1080 en WebP o JPEG sería suficiente. Usa material propio que puedas mostrar públicamente.
 
 ## Comportamiento
 
-- Los fondos rotan cada 10 segundos en el orden Here Be Dragons → Out Cold → Sprouts. Los botones permiten seleccionar o pausar la rotación; una selección manual reinicia los 10 segundos. La rotación se pausa cuando la pestaña no está visible y empieza pausada si se prefiere reducir movimiento.
-- El showreel se carga de forma diferida y tiene un enlace alternativo a YouTube.
+- Los fondos rotan cada 10 segundos en el orden Here Be Dragons → Out Cold → Sprouts. La rotación se detiene al enfocar los controles con el teclado o al ocultar la pestaña, y empieza pausada si se prefiere reducir movimiento.
+- El showreel usa una imagen local hasta que se pulsa reproducir. El enlace directo a YouTube también funciona sin JavaScript.
 - El contenido y los enlaces funcionan sin JavaScript; el menú permanece desplegado.
 - Se respeta la preferencia de reducir movimiento.
 - Entrada escalonada en portada y secciones, fundido entre fondos y detalles animados en tarjetas y enlaces. En escritorio, el fondo tiene un parallax suave y las imágenes de proyecto responden al cursor. La barra bajo el menú muestra el progreso de lectura.
