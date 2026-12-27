@@ -1,4 +1,4 @@
-// Shared navigation, featured backgrounds, scroll reveals and note filters.
+// Shared navigation, featured backgrounds, scroll reveals and language links.
 (function () {
   'use strict';
   var root = document.documentElement;
@@ -63,6 +63,25 @@
     syncLanguageLinks();
     window.addEventListener('hashchange', syncLanguageLinks);
   }
+
+  /**
+   * Remembers the homepage language, so the English-only articles link back to it.
+   * Storage can be unavailable (private mode); the links then keep their English address.
+   */
+  function syncArticleLinks() {
+    try {
+      if (languageLinks.length) {
+        localStorage.setItem('gg-locale', locale);
+        return;
+      }
+      var saved = localStorage.getItem('gg-locale');
+      if (saved !== 'es' && saved !== 'ca') return;
+      document.querySelectorAll('a[href^="../index.html"]').forEach(function (link) {
+        link.setAttribute('href', '/' + saved + '/' + link.hash);
+      });
+    } catch (error) { /* Keep the default links. */ }
+  }
+  syncArticleLinks();
 
 
   function initSceneRotation(controls) {
@@ -264,20 +283,4 @@
     });
     root.classList.add('motion-ready');
   }
-
-  var filters = document.querySelectorAll('.filters button');
-  filters.forEach(function (button) {
-    button.setAttribute('aria-pressed', String(button.classList.contains('active')));
-    button.addEventListener('click', function () {
-      filters.forEach(function (control) {
-        var active = control === button;
-        control.classList.toggle('active', active);
-        control.setAttribute('aria-pressed', String(active));
-      });
-      var filter = button.dataset.filter;
-      document.querySelectorAll('.blog-section [data-tag]').forEach(function (row) {
-        row.hidden = filter !== 'ALL' && row.dataset.tag !== filter;
-      });
-    });
-  });
 })();

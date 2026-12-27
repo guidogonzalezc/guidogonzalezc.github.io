@@ -8,9 +8,9 @@ Portfolio estático de Rigging TD y desarrollo de herramientas, compatible con G
 2. En GitHub, abre **Settings → Pages**.
 3. En **Build and deployment**, selecciona **Deploy from a branch**.
 4. Selecciona **main** y **/(root)**, y pulsa **Save**.
-5. Cuando termine el despliegue, la web estará en https://guidogonzalezc.github.io/.
+5. Cuando termine el despliegue, la web estará en https://guidogonzalez.cat/ (servida por Cloudflare) y en https://guidogonzalezc.github.io/.
 
-El alojamiento es gratuito para repositorios públicos. `.nojekyll` permite servir los archivos estáticos directamente. No requiere dominio propio; si se añade uno, el dominio se paga aparte.
+El alojamiento es gratuito para repositorios públicos. `.nojekyll` permite servir los archivos estáticos directamente. El dominio propio se paga aparte.
 
 Documentación oficial: https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site
 
@@ -21,12 +21,14 @@ Desde la carpeta del proyecto ejecuta `python -m http.server 4174` y abre http:/
 ## Editar contenido
 
 - `index.html`: portada, presentación, proyectos, showreel, experiencia y contacto.
-- `index.html` contiene About, Selected Work, Showreel, CV, Blog y Contact como secciones enlazadas.
+- `index.html` contiene Showreel, Selected Work, About, CV, Blog y Contact como secciones enlazadas, en este orden. `es/` y `ca/` siguen la misma estructura.
+- `assets/cv/guido-gonzalez-cv.pdf`: CV descargable, enlazado desde la sección CV.
+- `assets/og/`: imágenes de 1200 × 630 que aparecen al compartir la portada y los artículos.
 - `about.html`, `blog.html`, `contact.html`: redirecciones a sus secciones de la portada, para preservar enlaces anteriores.
 - `posts/`: artículos y breakdowns, con sus direcciones originales.
 - `css/style.css`: estilos compartidos, portada y tamaños para móvil.
 - `css/works.css`: diseño de las páginas de proyecto, índice lateral, explicaciones y código desplegable.
-- `js/main.js`: menú móvil, selector de fondos, animaciones y filtros del blog integrado.
+- `js/main.js`: menú móvil, selector de fondos, animaciones y enlaces de idioma.
 - `assets/`: imágenes locales y favicon.
 - `scripts/`: herramientas descargables de Maya.
 
