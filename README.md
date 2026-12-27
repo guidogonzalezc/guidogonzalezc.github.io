@@ -31,6 +31,7 @@ Desde la carpeta del proyecto ejecuta `python -m http.server 4174` y abre http:/
 - `js/main.js`: menú móvil, selector de fondos, animaciones y enlaces de idioma.
 - `assets/`: imágenes locales y favicon.
 - `scripts/`: herramientas descargables de Maya.
+- `propuesta/`: maqueta del nuevo estilo (portada y página del ala), sin indexar y sin enlazar desde la web actual. `ala.js` dibuja el ala interactiva; `estilo.css` contiene todo el estilo.
 
 ## Cambiar los fondos de portada
 
